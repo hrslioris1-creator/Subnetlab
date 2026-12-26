@@ -1,12 +1,16 @@
 # SubnetLab
 
+**[Άνοιξε το SubnetLab · Open app](https://subnetlab-ipv4.affectionatefable4.chatgpt.site)**
+
+Ιδιωτική εφαρμογή · Συνδέσου με τον λογαριασμό ChatGPT του ιδιοκτήτη. Η έκδοση αυτή είναι στιγμιότυπο του SubnetLab v1.0.
+
 Offline IPv4 subnet planner with a Greek web interface and a Node.js CLI. A single JavaScript engine powers both interfaces. Python's standard library independently checks the results.
 
-**[Download the offline app](https://github.com/hrslioris1-creator/Subnetlab/raw/refs/heads/main/SubnetLab.html)** · [Οδηγός στα ελληνικά](docs/guide.md) · [Example input](example.json) · [Expected output](expected.json)
+**[Offline HTML file](https://github.com/hrslioris1-creator/Subnetlab/raw/refs/heads/main/SubnetLab.html)** · [Οδηγός στα ελληνικά](docs/guide.md) · [Example input](example.json) · [Expected output](expected.json)
 
 ## Try it
 
-Download **SubnetLab.html** while signed into GitHub and open the saved file in your browser. Alternatively, open **index.html** with **planner.js** in the same folder. No server, dependencies or network access required. Change the visitor count from 18 to 31 to see a shortage of 16 addresses. Export the allocation as CSV or JSON before reloading. The CSV lists assigned LANs. JSON also includes the unused CIDR blocks.
+Use the **Open app** link above to run the private version directly. For offline use, download **SubnetLab.html** while signed into GitHub and open the saved file in your browser. Alternatively, open **index.html** with **planner.js** in the same folder. No server, dependencies or network access required. Change the visitor count from 18 to 31 to see a shortage of 16 addresses. Export the allocation as CSV or JSON before reloading. The CSV lists assigned LANs. JSON also includes the unused CIDR blocks.
 
 For the command line, use Node.js 22+ and Python 3.10+ for verification.
 
