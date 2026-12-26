@@ -1,0 +1,24 @@
+name: IPv4 verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 verify.py -v
+      - name: Check example and standalone build
+        run: |
+          node cli.js example.json | diff -u expected.json -
+          python3 build.py
+          git diff --exit-code -- SubnetLab.html
+      - name: Check initial render in headless Chrome
+        run: |
+          for page in index.html SubnetLab.html; do
+            google-chrome --headless --disable-gpu --dump-dom "file://$PWD/$page" > "$RUNNER_TEMP/render.html"
+            grep -Fq 'id="ratio">240 / 256<' "$RUNNER_TEMP/render.html"
+          done

@@ -1,0 +1,92 @@
+<!doctype html><html lang="el"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SubnetLab · Σχεδιασμός IPv4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#142942;font:15px Arial,sans-serif}
+header{background:#102641;color:white}header div,main{max-width:1220px;margin:auto;padding:22px 4%}
+header div,.line,.row,.actions{display:flex;align-items:center;gap:10px}header div,.line,.actions{justify-content:space-between}
+strong{font-size:22px;letter-spacing:-.7px}strong span{color:#54dfc5}small,footer,p{color:#54677c;line-height:1.55}header small{color:#b9d1e5;letter-spacing:2px}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px;margin:12px 0 6px}p{margin:0 0 24px}
+.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}
+section,aside{background:white;border:1px solid #dfe6ed;border-radius:16px;padding:22px;min-width:0}
+section+section{margin-top:16px}h2{font-size:18px;margin:0}label,.labels{display:block;color:#54677c;font-size:13px;margin:20px 0 7px}
+input,button{font:inherit;border-radius:8px;padding:10px;min-width:0}input{width:100%;border:1px solid #cdd8e3;color:inherit}
+button{color:#006e63;cursor:pointer;background:#e6f6f2;border:0;font-weight:bold;font-size:14px}button:hover{filter:brightness(.93)}
+.row{gap:6px;margin-bottom:8px}.row input:nth-child(2){width:76px;flex-shrink:0}.row button{background:#f3f5f8;color:#50657d}
+#add{width:100%;margin:5px 0 18px}.labels{display:grid;grid-template-columns:1fr 116px}
+#bar{display:flex;overflow:hidden;height:42px;border-radius:9px;gap:2px;background:#fff;margin:20px 0 15px}
+#bar div{display:grid;place-items:center;overflow:hidden;font:bold 14px monospace;color:white}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}#pool{margin-top:18px;background:#f2f6fa;padding:12px;line-height:1.6;border-radius:8px;overflow-wrap:anywhere}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;margin:14px 0}
+td,th{text-align:left;padding:13px 10px 13px 0;border-bottom:1px solid #e6ebf0}th{font-size:12px;color:#52637b}td{font-variant-numeric:tabular-nums}td small{display:block}
+summary{cursor:pointer;color:#006e63;padding:7px 0}details{line-height:1.7}footer{margin-top:18px;font-size:13px}
+#error{background:#fff1e9;color:#953610;padding:20px;border-radius:12px}
+@media(max-width:950px){.grid{grid-template-columns:1fr}section,aside{padding:16px}header small{letter-spacing:0}}
+@media print{aside,button,header{display:none}.grid{display:block}.scroll{overflow:visible}table{font-size:11px}}
+</style>
+<header><div><strong>Subnet<span>Lab</span></strong><small>IPv4 &nbsp; / &nbsp; VLSM</small></div></header>
+<main><h1>Σχεδιασμός υποδικτύων</h1><p>Δώσε τις συσκευές κάθε ομάδας. Η κατανομή ενημερώνεται αυτόματα.</p>
+<div class="grid"><aside><div class="line"><h2>Απαιτήσεις</h2><button id="reset">Παράδειγμα</button></div>
+<label for="cidr">Αρχικό δίκτυο IPv4</label><input id="cidr" spellcheck="false">
+<div class="labels"><span>Ομάδα</span><span>Συσκευές</span></div><div id="rows"></div>
+<button id="add">＋ Προσθήκη ομάδας</button><small>Μην υπολογίζεις την πύλη στις συσκευές. Κάθε υποδίκτυο δεσμεύει επιπλέον τρεις διευθύνσεις για δίκτυο, πύλη και broadcast.</small></aside>
+<div><div role="alert" id="error" hidden></div><article>
+<section><div class="line"><h2>Χάρτης διευθύνσεων</h2><b id="ratio"></b></div><div id="bar"></div><div id="legend"></div><div id="pool"></div></section>
+<section><div class="actions"><h2>Πλάνο IPv4</h2><div><button id="csv">↓ CSV</button> <button id="json">↓ JSON</button></div></div>
+<div class="scroll"><table><thead><tr><th>Ομάδα</th><th>Δίκτυο / Μάσκα</th><th>Πύλη / Broadcast</th><th>Εύρος συσκευών</th><th>Εφεδρεία</th></tr></thead><tbody></tbody></table></div>
+<small>Η εφεδρεία δείχνει πόσες ακόμη συσκευές χωρούν στην ίδια ομάδα.</small>
+<details><summary>Πώς προκύπτει το μέγεθος κάθε υποδικτύου;</summary><div id="math"></div></details></section>
+</article></div></div><footer>Τοπικός υπολογισμός · Δεν πραγματοποιείται σύνδεση με συσκευές. Οι αλλαγές χάνονται με την ανανέωση.</footer></main>
+<script src="planner.js"></script>
+<script>
+const el=s=>document.querySelector(s);
+const colors=['#116aab','#008577','#7555bd','#b75927','#467235'];
+let result;
+function addRow(name='',count=1){
+ const row=document.createElement('div');
+ row.className='row';
+ row.innerHTML='<input aria-label="Ομάδα" maxlength="40"><input aria-label="Συσκευές" type="number" min="1"><button aria-label="Αφαίρεση">×</button>';
+ row.children[0].value=name;row.children[1].value=count;
+ row.lastChild.onclick=()=>{row.remove();update()};
+ el('#rows').append(row);
+ return row;
+}
+function update(){
+ const requests=Array.from(document.querySelectorAll('.row'),r=>({name:r.children[0].value,count:r.children[1].valueAsNumber}));
+ el('#add').disabled=requests.length>=64;
+ try{result=plan({cidr:el('#cidr').value,requests})}
+ catch(e){el('article').hidden=true;el('#error').hidden=false;el('#error').textContent=e.message;return}
+ el('article').hidden=false;el('#error').hidden=true;
+ const {used,size,subnets,free}=result;
+ el('#ratio').textContent=used+' / '+size;
+ for(const s of ['#bar','#legend','tbody','#math'])el(s).replaceChildren();
+ function segment(name,length,color){
+ const box=document.createElement('div');box.style.background=color;box.style.flex=length+' 1 0%';box.title=name+' · '+length;
+ if(length/size>=.14)box.textContent=length;
+ el('#bar').append(box);
+ const item=document.createElement('span');item.innerHTML='<i class="dot" style="background:'+color+'"></i>';item.append(name+' · '+length);el('#legend').append(item);
+ }
+ subnets.forEach((s,i)=>{
+ const color=colors[i%colors.length];segment(s.name,s.length,color);
+ const row=el('tbody').insertRow();
+ const cell=row.insertCell();cell.innerHTML='<i class="dot" style="background:'+color+'"></i>';cell.append(s.name);
+ for(const [a,b] of [[s.cidr,s.mask],[s.gateway,s.broadcast],[s.first,s.last],[s.spare,s.count+' συσκ.']]){
+ const c=row.insertCell();c.append(String(a));const sub=document.createElement('small');sub.textContent=b;c.append(sub)}
+ const line=document.createElement('div');line.textContent=s.name+' · '+s.count+' + 3 = '+(s.count+3)+' → '+s.length+' διευθύνσεις (/'+s.cidr.split('/')[1]+')';el('#math').append(line);
+ });
+ if(size>used)segment('Ελεύθερες',size-used,'#7c8da3');
+ el('#pool').textContent=free.length?'Ελεύθερα δίκτυα · '+free.join('  ·  '):'Όλο το δίκτυο έχει κατανεμηθεί.';
+ el('#math').append('Στρογγυλοποιούμε προς τα πάνω σε δύναμη του 2 και ξεκινάμε από το μεγαλύτερο υποδίκτυο.');
+}
+function reset(){
+ el('#rows').replaceChildren();el('#cidr').value='192.168.10.0/24';
+ [['Εργαστήριο',90],['Γραφεία',40],['Επισκέπτες',18],['Εκτυπωτές',8]].forEach(x=>addRow(...x));update()
+}
+function save(ext,content){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'application/octet-stream'}));a.download='subnet-plan.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+el('#json').onclick=()=>save('json',JSON.stringify(result,null,2));
+el('#csv').onclick=()=>save('csv','\uFEFF'+[Object.keys(result.subnets[0]),...result.subnets.map(Object.values)].map(r=>r.join(',')).join('\r\n'));
+el('#add').onclick=()=>{addRow().firstChild.focus();update()};
+el('#reset').onclick=reset;el('aside').oninput=update;reset();
+</script></html>
