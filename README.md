@@ -1,6 +1,6 @@
 # SubnetLab
 
-**[Live Demo · Άνοιξε το SubnetLab](https://subnetlab-ipv4.affectionatefable4.chatgpt.site)**
+**[🚀 Launch SubnetLab](https://subnetlab-ipv4.affectionatefable4.chatgpt.site)**
 
 Το SubnetLab v1.0 ανοίγει απευθείας στον browser, χωρίς λογαριασμό ή εγκατάσταση.
 
@@ -10,7 +10,7 @@ Offline IPv4 subnet planner with a Greek web interface and a Node.js CLI. A sing
 
 ## Try it
 
-Try the **Live Demo** above without signing in. For offline use, download **SubnetLab.html** and open the saved file in your browser. Alternatively, open **index.html** with **planner.js** in the same folder. No server, dependencies or network access required. Change the visitor count from 18 to 31 to see a shortage of 16 addresses. Export the allocation as CSV or JSON before reloading. The CSV lists assigned LANs. JSON also includes the unused CIDR blocks.
+Select **Launch SubnetLab** above to try the demo without signing in. For offline use, download **SubnetLab.html** and open the saved file in your browser. Alternatively, open **index.html** with **planner.js** in the same folder. No server, dependencies or network access required. Change the visitor count from 18 to 31 to see a shortage of 16 addresses. Export the allocation as CSV or JSON before reloading. The CSV lists assigned LANs. JSON also includes the unused CIDR blocks.
 
 For the command line, use Node.js 22+ and Python 3.10+ for verification.
 
