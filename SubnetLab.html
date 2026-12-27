@@ -1,152 +1,429 @@
-<!doctype html><html lang="el"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SubnetLab · Σχεδιασμός IPv4</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#142942;font:15px Arial,sans-serif}
-header{background:#102641;color:white}header div,main{max-width:1220px;margin:auto;padding:22px 4%}
-header div,.line,.row,.actions{display:flex;align-items:center;gap:10px}header div,.line,.actions{justify-content:space-between}
-strong{font-size:22px;letter-spacing:-.7px}strong span{color:#54dfc5}small,footer,p{color:#54677c;line-height:1.55}header small{color:#b9d1e5;letter-spacing:2px}
-h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px;margin:12px 0 6px}p{margin:0 0 24px}
-.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}
-section,aside{background:white;border:1px solid #dfe6ed;border-radius:16px;padding:22px;min-width:0}
-section+section{margin-top:16px}h2{font-size:18px;margin:0}label,.labels{display:block;color:#54677c;font-size:13px;margin:20px 0 7px}
-input,button{font:inherit;border-radius:8px;padding:10px;min-width:0}input{width:100%;border:1px solid #cdd8e3;color:inherit}
-button{color:#006e63;cursor:pointer;background:#e6f6f2;border:0;font-weight:bold;font-size:14px}button:hover{filter:brightness(.93)}
-.row{gap:6px;margin-bottom:8px}.row input:nth-child(2){width:76px;flex-shrink:0}.row button{background:#f3f5f8;color:#50657d}
-#add{width:100%;margin:5px 0 18px}.labels{display:grid;grid-template-columns:1fr 116px}
-#bar{display:flex;overflow:hidden;height:42px;border-radius:9px;gap:2px;background:#fff;margin:20px 0 15px}
-#bar div{display:grid;place-items:center;overflow:hidden;font:bold 14px monospace;color:white}
-.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-#legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}#pool{margin-top:18px;background:#f2f6fa;padding:12px;line-height:1.6;border-radius:8px;overflow-wrap:anywhere}
-.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;margin:14px 0}
-td,th{text-align:left;padding:13px 10px 13px 0;border-bottom:1px solid #e6ebf0}th{font-size:12px;color:#52637b}td{font-variant-numeric:tabular-nums}td small{display:block}
-summary{cursor:pointer;color:#006e63;padding:7px 0}details{line-height:1.7}footer{margin-top:18px;font-size:13px}
-#error{background:#fff1e9;color:#953610;padding:20px;border-radius:12px}
-@media(max-width:950px){.grid{grid-template-columns:1fr}section,aside{padding:16px}header small{letter-spacing:0}}
-@media print{aside,button,header{display:none}.grid{display:block}.scroll{overflow:visible}table{font-size:11px}}
+<!doctype html>
+<html lang="el"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SubnetLab 2.0 · Σχεδιασμός δικτύου</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#122d45;--teal:#007668;--border:#dae3ea;--muted:#526980}
+body{margin:0;background:#f2f6f9;color:var(--ink);font:15px/1.45 Arial,sans-serif}
+.wrap{width:min(1260px,94%);margin:auto}
+header{background:#102b42;color:white}
+.line,.brand,.tools,.tabs,.switch{display:flex;align-items:center;gap:8px}
+.line{justify-content:space-between}
+header .wrap{padding:17px 0}
+.brand{font-size:24px;font-weight:700;letter-spacing:-.9px;gap:0}
+.brand svg{margin-right:11px}
+.brand span{color:#52e4c4}
+.brand small{margin-left:10px;font:12px monospace;letter-spacing:0;border:1px solid #608095;border-radius:6px;padding:2px 6px}
+#mode,.brand small{color:#c6e4ed}
+#mode{font-size:13px}
+#mode:before{content:'●';color:#52e4c4;margin-right:6px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,32px);letter-spacing:-1px}
+h2{font-size:19px;letter-spacing:-.4px}
+.title{padding:25px 0 20px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:345px minmax(0,1fr);gap:20px;align-items:start}
+aside,section{background:white;border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:0 3px 9px #0c253805}
+section{margin-bottom:16px}
+.results,aside,section{min-width:0}
+button,input,textarea,select{font:inherit;font-size:14px;padding:10px;border:1px solid #cddae3;background:white;color:var(--ink);border-radius:8px;min-width:0}
+input,select,textarea{width:100%}
+textarea{resize:vertical;font:14px monospace}
+button{cursor:pointer;font-weight:600;white-space:nowrap}
+button:hover{background:#ebf9f6;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+.primary,.primary:hover{color:white;background:var(--teal);border-color:var(--teal)}
+.primary:hover{background:#065f54}
+.plain{border:0;color:var(--teal);padding:4px}
+.switch{background:#eff4f7;padding:4px;margin-top:18px;border-radius:10px}
+.switch button{flex:1;background:transparent;border:0;color:var(--muted)}
+.switch .active{background:white;color:var(--teal);box-shadow:0 1px 5px #122d451a}
+label,small,footer,.labels{display:block;color:var(--muted);font-size:13px}
+label,.labels{margin-top:16px}
+label>*{margin-top:5px}
+.pair{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 74px 63px 26px;gap:5px;margin-bottom:7px}
+.row input{padding:9px 5px}
+.row button{padding:0;border:none;font-size:18px;background:#f2f6f9}
+#add{background:#e5f7f2;border:0;color:var(--teal);width:100%}
+.hero{background:#12354c;color:white;border:0}
+.eyebrow{font:12px monospace;letter-spacing:1.6px;color:#a6c8d6}
+#network{font:600 clamp(17px,2.1vw,25px) monospace;margin-top:6px;overflow-wrap:anywhere}
+#ratio{font-size:26px;color:#85efda}
+#bar{display:flex;border-radius:7px;overflow:hidden;height:29px;margin:18px 0 12px;background:#426278}
+#bar button{border:0;padding:0;border-radius:0;box-shadow:inset -2px 0 #12354c}
+#legend{display:flex;flex-wrap:wrap;gap:5px 16px}
+#legend button{background:none;color:#eef8fc;border:0;padding:0;font:13px Arial}
+i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#stats{margin-top:18px;border-top:1px solid #ffffff30;padding-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#stats small{color:#bed8e3}
+#stats b{font-size:21px;overflow-wrap:anywhere}
+.tabs{gap:16px;border-bottom:1px solid var(--border);margin-bottom:7px;overflow:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:4px 0 12px;color:var(--muted)}
+.tabs .active{border-color:var(--teal);color:var(--teal)}
+#panel,.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:12px 10px 12px 4px;white-space:nowrap;border-bottom:1px solid #e7eef2}
+th{font-size:12px;color:var(--muted)}
+td button{border:0;background:none;padding:0}
+tr.selected,.node.selected{background:#e6f6f2}
+#detail,#comparison:not(:empty),#panel p{border-radius:10px;padding:14px;background:#f2f6f9;margin-top:14px;overflow-wrap:anywhere;font-size:14px}
+#detail{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#detail b{grid-column:1/-1}
+#detail code{font-size:13px}
+.scenarios .tools{margin-top:12px}
+#notice{color:var(--teal);margin-top:6px}
+#error{padding:18px;color:#943e19;background:#fff0df;border-radius:12px;margin-bottom:15px}
+.tree{text-align:center;padding:16px 0}
+.root{display:inline-block;padding:10px;background:#12354c;color:white;border-radius:8px;font:14px monospace}
+.branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;background:linear-gradient(#98aebb,#98aebb) center/2px 100% no-repeat;padding-top:22px}
+.node{position:relative;white-space:normal;overflow-wrap:anywhere;padding:12px 5px}
+.node:after{content:'';position:absolute;top:50%;width:15px;height:2px;background:#98aebb;right:-15px}
+.node:nth-child(even):after{left:-15px}
+footer{padding:10px 0 28px}
+#report{display:none}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.wrap{max-width:740px}.row{grid-template-columns:minmax(0,1fr) 80px 64px 28px}}
+@media(max-width:600px){section,aside{padding:15px}.title{gap:12px}.tools{flex-wrap:wrap}.tools input,.tools select{flex:1 0 100%}#stats{grid-template-columns:1fr 1fr}#mode{font-size:11px}.tabs{gap:13px}.tabs button{font-size:13px}#ratio{font-size:20px}#detail{grid-template-columns:1fr}.scenarios .line{flex-wrap:wrap}#legend button{white-space:normal;overflow-wrap:anywhere}}
+@media print{@page{size:A4;margin:16mm}header,.title,.layout,footer{display:none}#report{display:block}body{background:white;color:black}.wrap{width:100%;max-width:none}#report article{break-inside:avoid;border-top:1px solid;padding:10px 0;margin-top:12px}#report p{overflow-wrap:anywhere}}
+#stats>div,.hero .line>div,#detail>div{min-width:0}
+#legend button{overflow-wrap:anywhere;white-space:normal}
+#detail code{word-break:break-word}
+#panel p{word-break:break-word}
+@media(max-width:470px){.row{grid-template-columns:minmax(0,1fr) 68px 54px 24px}.row input{font-size:13px}.brand{font-size:21px}.tools button{padding:9px 8px}.hero .line{flex-wrap:wrap}}
 </style>
-<header><div><strong>Subnet<span>Lab</span></strong><small>IPv4 &nbsp; / &nbsp; VLSM</small></div></header>
-<main><h1>Σχεδιασμός υποδικτύων</h1><p>Δώσε τις συσκευές κάθε ομάδας. Η κατανομή ενημερώνεται αυτόματα.</p>
-<div class="grid"><aside><div class="line"><h2>Απαιτήσεις</h2><button id="reset">Παράδειγμα</button></div>
-<label for="cidr">Αρχικό δίκτυο IPv4</label><input id="cidr" spellcheck="false">
-<div class="labels"><span>Ομάδα</span><span>Συσκευές</span></div><div id="rows"></div>
-<button id="add">＋ Προσθήκη ομάδας</button><small>Μην υπολογίζεις την πύλη στις συσκευές. Κάθε υποδίκτυο δεσμεύει επιπλέον τρεις διευθύνσεις για δίκτυο, πύλη και broadcast.</small></aside>
-<div><div role="alert" id="error" hidden></div><article>
-<section><div class="line"><h2>Χάρτης διευθύνσεων</h2><b id="ratio"></b></div><div id="bar"></div><div id="legend"></div><div id="pool"></div></section>
-<section><div class="actions"><h2>Πλάνο IPv4</h2><div><button id="csv">↓ CSV</button> <button id="json">↓ JSON</button></div></div>
-<div class="scroll"><table><thead><tr><th>Ομάδα</th><th>Δίκτυο / Μάσκα</th><th>Πύλη / Broadcast</th><th>Εύρος συσκευών</th><th>Εφεδρεία</th></tr></thead><tbody></tbody></table></div>
-<small>Η εφεδρεία δείχνει πόσες ακόμη συσκευές χωρούν στην ίδια ομάδα.</small>
-<details><summary>Πώς προκύπτει το μέγεθος κάθε υποδικτύου;</summary><div id="math"></div></details></section>
-</article></div></div><footer>Τοπικός υπολογισμός · Δεν πραγματοποιείται σύνδεση με συσκευές. Οι αλλαγές χάνονται με την ανανέωση.</footer></main>
+<header><div class="wrap line"><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#52e4c4" stroke-width="2.6"><path d="M18 10V18H6V25M18 18H30V25M18 18V25"/><rect x="14" y="2" width="8" height="8" rx="2"/><rect x="2" y="25" width="8" height="8" rx="2"/><rect x="14" y="25" width="8" height="8" rx="2"/><rect x="26" y="25" width="8" height="8" rx="2"/></svg>Subnet<span>Lab</span><small>2.0</small></div>
+<span id="mode">Τοπική χρήση</span></div></header>
+<main class="wrap">
+<div class="line title"><h1>Σχεδιασμός δικτύου</h1><div class="tools"><button id="csv">↓ CSV</button><button id="json">↓ JSON</button><button class="primary" id="pdf">Εκτύπωση / PDF</button></div></div>
+<div class="layout">
+<aside>
+<div class="line"><h2>Παράμετροι</h2><button class="plain" id="reset">Παράδειγμα</button></div>
+<div class="switch"><button id="v4">IPv4</button><button id="v6">IPv6</button></div>
+<label>Αρχικό δίκτυο CIDR<input id="cidr" spellcheck="false"></label>
+<div class="pair"><label>Αύξηση %<input id="growth" type="number" min="0" max="500"></label>
+<label>Κατανομή<select id="strategy"><option value="best">Best fit</option><option value="first">First fit</option></select></label></div>
+<small id="hint"></small>
+<div class="row labels"><span>Ομάδα</span><span>Συσκευές</span><span>VLAN</span></div>
+<div id="rows"></div>
+<button id="add">＋ Προσθήκη ομάδας</button>
+<label>Δεσμευμένα δίκτυα<textarea id="reserved" rows="2" placeholder="Ένα CIDR ανά γραμμή"></textarea></label>
+<small>Οι δεσμεύσεις εξαιρούνται από την κατανομή.</small>
+</aside>
+<div class="results">
+<div id="error" role="alert" hidden></div>
+<div id="valid">
+<section class="hero">
+<div class="line"><div><div class="eyebrow" id="family"></div><h2 id="network"></h2></div><b id="ratio"></b></div>
+<div id="bar"></div><div id="legend"></div>
+<div id="stats"></div></section>
+<section>
+<div class="tabs"><button id="list">Υποδίκτυα</button><button id="graph">Τοπολογία</button><button id="spaceTab">Ελεύθερα</button></div>
+<div id="panel"></div><div id="detail"></div>
+</section>
+</div>
+<section class="scenarios">
+<div class="line"><h2>Σενάρια</h2><small id="scope"></small></div>
+<div class="tools"><input id="name" maxlength="48" placeholder="Όνομα σεναρίου" aria-label="Όνομα σεναρίου"><button id="save" class="primary">Αποθήκευση</button></div>
+<div class="tools"><select id="saved" aria-label="Επιλογή σεναρίου"></select><button id="load">Άνοιγμα</button><button id="compare">Σύγκριση</button><button id="remove" aria-label="Διαγραφή">×</button></div>
+<div id="notice" role="status"></div><div id="comparison"></div>
+</section>
+</div></div>
+<div id="report"></div>
+<footer>SubnetLab 2.0 · Το σχέδιο δεν αλλάζει τις ρυθμίσεις πραγματικών συσκευών.</footer>
+</main>
 <script>'use strict';
-const space = 2 ** 32;
-
-function address(n) {
-  return [24,16,8,0].map(bits => Math.floor(n / 2 ** bits) % 256).join('.');
+// All address arithmetic stays in BigInt. JSON uses decimal strings for IPv6.
+function ensure(ok, message) {
+  if (!ok) throw new Error(message);
 }
-
-function network(value) {
-  const match = /^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/.exec(value.trim());
-  if (!match) throw Error('Δώσε δίκτυο σε μορφή IPv4/CIDR, π.χ. 192.168.10.0/24.');
-  const parts = match[1].split('.');
-  const prefix = Number(match[2]);
-  if (parts.some(x => Number(x)>255 || String(Number(x))!==x) ||
-      prefix>30 || String(prefix)!==match[2]) throw Error('Έλεγξε τη διεύθυνση και το πρόθεμα /0 έως /30.');
-  const start = parts.reduce((n,x) => n*256 + Number(x),0);
-  const size = 2 ** (32-prefix);
-  if (start % size) throw Error('Η σωστή αρχή είναι '+address(start-start%size)+'/'+prefix+'.');
-  return {start,size};
-}
-
-// Requests count endpoints. Each LAN also needs a gateway, network and broadcast.
-function plan({cidr,requests}) {
-  const {start,size} = network(cidr);
-  if (!Array.isArray(requests) || !requests.length || requests.length>64)
-    throw Error('Χρειάζονται 1 έως 64 ομάδες.');
-  const seen = new Set();
-  const blocks = requests.map(({name,count}) => {
-    const label = name.trim().normalize('NFC');
-    const key = label.toLowerCase();
-    if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _.-]{0,39}$/u.test(label) || seen.has(key))
-      throw Error('Δώσε διαφορετικά ονόματα έως 40 χαρακτήρες που ξεκινούν με γράμμα ή αριθμό.');
-    seen.add(key);
-    if (!Number.isInteger(count) || count<1 || count>space-3)
-      throw Error(label+' · Δώσε θετικό ακέραιο πλήθος συσκευών έως 4294967293.');
-    const length = 2 ** Math.ceil(Math.log2(count+3));
-    return {name:label,count,length};
-  }).sort((a,b)=>b.length-a.length);
-  const used = blocks.reduce((sum,b)=>sum+b.length,0);
-  if (used>size) throw Error('Απαιτούνται '+used+' διευθύνσεις. Διαθέσιμες '+size+'. Λείπουν '+(used-size)+'.');
-
-  // Every earlier length is a multiple of the next length, preserving alignment.
-  let cursor = start;
-  const subnets = blocks.map(({name,count,length})=>{
-    const base = cursor;
-    cursor += length;
-    return {name,count,length,cidr:address(base)+'/'+(32-Math.log2(length)),
-      mask:address(space-length),gateway:address(base+1),first:address(base+2),
-      last:address(cursor-2),broadcast:address(cursor-1),spare:length-3-count};
-  });
-  const free = [];
-  while (cursor<start+size) {
-    let length = 4;
-    while (cursor%(2*length)===0 && cursor+2*length<=start+size) length*=2;
-    free.push(address(cursor)+'/'+(32-Math.log2(length)));
-    cursor+=length;
+function formatIP(n, bits) {
+  if (bits === 32) return [24n,16n,8n,0n].map(b => (n >> b) & 255n).join('.');
+  const groups = n.toString(16).padStart(32,'0').match(/.{4}/g).map(x => parseInt(x,16).toString(16));
+  let start = -1, longest = 1;
+  for (let i=0; i<8;) {
+    if (groups[i] !== '0') { i++; continue; }
+    const a = i;
+    while (groups[i] === '0') i++;
+    if (i-a > longest) { start=a; longest=i-a; }
   }
-  return {size,used,free,subnets};
+  return start<0 ? groups.join(':') :
+    groups.slice(0,start).join(':')+'::'+groups.slice(start+longest).join(':');
 }
 
-if (typeof module!=='undefined') module.exports={plan};
+function parseCIDR(value) {
+  const err = 'Μη έγκυρο δίκτυο. Δώσε IPv4 ή IPv6 με πρόθεμα CIDR.';
+  ensure(typeof value==='string' && value.length<=60,err);
+  const match = /^([0-9a-fA-F:.]+)\/(0|[1-9]\d{0,2})$/.exec(value.trim());
+  ensure(match,err);
+  const ip=match[1], prefix=Number(match[2]), bits=ip.includes(':')?128:32;
+  ensure(prefix<=bits,err);
+  let base;
+  if (bits===32) {
+    const octets=ip.split('.');
+    ensure(octets.length===4 && octets.every(x=>/^(0|[1-9]\d{0,2})$/.test(x) && +x<256),err);
+    base=octets.reduce((n,x)=>n*256n+BigInt(x),0n);
+  } else {
+    const halves=ip.split('::'), groups=s=>s?s.split(':'):[];
+    const left=groups(halves[0]), right=groups(halves[1]);
+    const gap=8-left.length-right.length;
+    ensure(halves.length===1 ? gap===0 : halves.length===2 && gap>0,err);
+    const all=[...left,...Array(gap).fill('0'),...right];
+    ensure(all.every(x=>/^[0-9a-f]{1,4}$/i.test(x)),err);
+    base=BigInt('0x'+all.map(x=>x.padStart(4,'0')).join(''));
+  }
+  const size=1n<<BigInt(bits-prefix);
+  ensure(base%size===0n,'Σωστή αρχή δικτύου: '+formatIP(base-base%size,bits)+'/'+prefix);
+  return {base,size,bits,prefix};
+}
+
+function plan({cidr,requests,growth=0,reserved=[],strategy='best'}) {
+  const root=parseCIDR(cidr), {bits,base,size}=root, v6=bits===128;
+  const ip=n=>formatIP(n,bits), exact=n=>v6?String(n):Number(n);
+  const label=b=>ip(b.base)+'/'+(bits-b.size.toString(2).length+1);
+  const order=(a,b)=>a.base<b.base?-1:a.base>b.base?1:0;
+  ensure(root.prefix<=(v6?64:30),v6?'Για LAN IPv6 χρειάζεται /64 ή μεγαλύτερο δίκτυο.':'Για LAN IPv4 χρειάζεται /30 ή μεγαλύτερο δίκτυο.');
+  ensure(Number.isInteger(growth) && growth>=0 && growth<=500,'Αύξηση από 0 έως 500% σε ακέραια βήματα.');
+  ensure(['best','first'].includes(strategy),'Άγνωστη μέθοδος.');
+  ensure(Array.isArray(requests) && requests.length && requests.length<=64,'Χρειάζονται 1 έως 64 ομάδες.');
+  ensure(Array.isArray(reserved) && reserved.length<=32,'Επιτρέπονται έως 32 δεσμεύσεις.');
+  const taken=reserved.map(parseCIDR).sort(order);
+  let blocked=0n;
+  taken.forEach((b,i)=>{
+    ensure(b.bits===bits && b.base>=base && b.base+b.size<=base+size,'Δέσμευση εκτός του αρχικού δικτύου ή διαφορετική έκδοση IP.');
+    const prev=taken[i-1];
+    if (prev) ensure(prev.base+prev.size<=b.base,'Επικάλυψη: '+label(prev)+' και '+label(b));
+    blocked+=b.size;
+  });
+  const names=new Set(), ids=new Set();
+  const jobs=requests.map(({name,count,vlan},i)=>{
+    ensure(typeof name==='string','Συμπλήρωσε όνομα.');
+    name=name.trim().normalize('NFC');
+    const key=name.toLowerCase();
+    ensure(/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _.-]{0,39}$/u.test(name) && !names.has(key),'Δώσε μοναδικά ονόματα έως 40 χαρακτήρες που ξεκινούν με γράμμα ή αριθμό.');
+    names.add(key);
+    if (vlan===undefined) vlan=(i+1)*10;
+    ensure(Number.isInteger(vlan) && vlan>=1 && vlan<=4094 && !ids.has(vlan),'Κάθε VLAN χρειάζεται διαφορετικό ID από 1 έως 4094.');
+    ids.add(vlan);
+    ensure(Number.isInteger(count) && count>0 && count<=4294967293,'Δώσε θετικό ακέραιο πλήθος συσκευών έως 4294967293.');
+    const target=Math.ceil(count*(100+growth)/100);
+    const length=v6?1n<<64n:1n<<BigInt((target+2).toString(2).length);
+    return {name,count,vlan,target,length};
+  }).sort((a,b)=>Number(b.length-a.length));
+
+  // Subtract reservations by splitting only the blocks that contain them.
+  const pool=[];
+  function carve(b,holes) {
+    if (!holes.length) { pool.push(b); return; }
+    if (holes[0].size===b.size) return;
+    const half=b.size/2n, mid=b.base+half;
+    carve({base:b.base,size:half},holes.filter(x=>x.base<mid));
+    carve({base:mid,size:half},holes.filter(x=>x.base>=mid));
+  }
+  carve({...root},taken);
+  const used=jobs.reduce((a,j)=>a+j.length,0n);
+  if (used+blocked>size) throw Error('Λείπουν '+(used+blocked-size)+' διευθύνσεις. Αύξησε το αρχικό δίκτυο ή μείωσε τις ανάγκες.');
+  const subnets=jobs.map(({length,...job})=>{
+    let pick=-1;
+    pool.forEach((b,i)=>{
+      if (b.size<length) return;
+      if (pick<0 || (strategy==='best' && b.size!==pool[pick].size ?
+          b.size<pool[pick].size : b.base<pool[pick].base)) pick=i;
+    });
+    ensure(pick>=0,'Δεν υπάρχει ενιαίο ευθυγραμμισμένο τμήμα για την ομάδα '+job.name+'. Έλεγξε τις δεσμεύσεις.');
+    const b=pool.splice(pick,1)[0];
+    while (b.size>length) {
+      b.size/=2n;
+      pool.push({base:b.base+b.size,size:b.size});
+    }
+    const end=b.base+length-1n;
+    return {...job,cidr:label(b),length:exact(length),gateway:ip(b.base+1n),
+      first:ip(b.base+2n),last:ip(v6?end:end-1n),broadcast:v6?null:ip(end),
+      mask:v6?'/64':ip((1n<<32n)-length),spare:exact(length-(v6?2n:3n)-BigInt(job.target))};
+  });
+  pool.sort(order);
+  return {cidr:label(root),version:v6?6:4,growth,strategy,size:exact(size),used:exact(used),
+    blocked:exact(blocked),remaining:exact(size-used-blocked),reserved:taken.map(label),
+    largest:exact(pool.reduce((n,b)=>n>b.size?n:b.size,0n)),free:pool.map(label),subnets};
+}
+if (typeof module!=='undefined') module.exports={plan,parseCIDR,formatIP};
 </script>
-<script>
-const el=s=>document.querySelector(s);
-const colors=['#116aab','#008577','#7555bd','#b75927','#467235'];
-let result;
-function addRow(name='',count=1){
- const row=document.createElement('div');
- row.className='row';
- row.innerHTML='<input aria-label="Ομάδα" maxlength="40"><input aria-label="Συσκευές" type="number" min="1"><button aria-label="Αφαίρεση">×</button>';
- row.children[0].value=name;row.children[1].value=count;
- row.lastChild.onclick=()=>{row.remove();update()};
- el('#rows').append(row);
- return row;
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const api=document.documentElement.dataset.storage==='sqlite';
+const palette=['#43d2b0','#68adff','#c4a0ff','#ffbd69','#eb8199','#82dcec'];
+const color=i=>palette[i%palette.length];
+const storeKey='subnetlab.scenarios.v2';
+let tab='list', chosen=10, result, input, scenarios=[];
+const example={cidr:'192.168.10.0/24',growth:0,reserved:[],strategy:'best',
+  requests:['Εργαστήριο','Γραφεία','Επισκέπτες','Εκτυπωτές'].map((name,i)=>({name,count:[90,40,18,8][i],vlan:10*(i+1)}))};
+function row({name='',count=1,vlan}){
+  const el=document.createElement('div');
+  el.className='row';
+  el.innerHTML='<input aria-label="Ομάδα" maxlength="40"><input aria-label="Συσκευές" type="number" min="1"><input aria-label="VLAN" type="number" min="1" max="4094"><button aria-label="Αφαίρεση ομάδας">×</button>';
+  [name,count,vlan].forEach((v,i)=>el.children[i].value=v);
+  el.lastChild.onclick=()=>{el.remove();update()};
+  $('rows').append(el);
+  return el;
+}
+function apply(data){
+  for(const key of ['cidr','growth','strategy']) $(key).value=data[key];
+  $('reserved').value=data.reserved.join('\n');
+  $('rows').replaceChildren();
+  data.requests.forEach(row);
+  chosen=data.requests[0].vlan;
+  update();
+}
+function read(){
+  return {cidr:$('cidr').value.trim(),growth:$('growth').valueAsNumber,strategy:$('strategy').value,
+    reserved:$('reserved').value.trim().split(/[\s,]+/).filter(Boolean),
+    requests:Array.from($('rows').children,({children:c})=>({name:c[0].value.trim(),count:c[1].valueAsNumber,vlan:c[2].valueAsNumber}))};
 }
 function update(){
- const requests=Array.from(document.querySelectorAll('.row'),r=>({name:r.children[0].value,count:r.children[1].valueAsNumber}));
- el('#add').disabled=requests.length>=64;
- try{result=plan({cidr:el('#cidr').value,requests})}
- catch(e){el('article').hidden=true;el('#error').hidden=false;el('#error').textContent=e.message;return}
- el('article').hidden=false;el('#error').hidden=true;
- const {used,size,subnets,free}=result;
- el('#ratio').textContent=used+' / '+size;
- for(const s of ['#bar','#legend','tbody','#math'])el(s).replaceChildren();
- function segment(name,length,color){
- const box=document.createElement('div');box.style.background=color;box.style.flex=length+' 1 0%';box.title=name+' · '+length;
- if(length/size>=.14)box.textContent=length;
- el('#bar').append(box);
- const item=document.createElement('span');item.innerHTML='<i class="dot" style="background:'+color+'"></i>';item.append(name+' · '+length);el('#legend').append(item);
- }
- subnets.forEach((s,i)=>{
- const color=colors[i%colors.length];segment(s.name,s.length,color);
- const row=el('tbody').insertRow();
- const cell=row.insertCell();cell.innerHTML='<i class="dot" style="background:'+color+'"></i>';cell.append(s.name);
- for(const [a,b] of [[s.cidr,s.mask],[s.gateway,s.broadcast],[s.first,s.last],[s.spare,s.count+' συσκ.']]){
- const c=row.insertCell();c.append(String(a));const sub=document.createElement('small');sub.textContent=b;c.append(sub)}
- const line=document.createElement('div');line.textContent=s.name+' · '+s.count+' + 3 = '+(s.count+3)+' → '+s.length+' διευθύνσεις (/'+s.cidr.split('/')[1]+')';el('#math').append(line);
- });
- if(size>used)segment('Ελεύθερες',size-used,'#7c8da3');
- el('#pool').textContent=free.length?'Ελεύθερα δίκτυα · '+free.join('  ·  '):'Όλο το δίκτυο έχει κατανεμηθεί.';
- el('#math').append('Στρογγυλοποιούμε προς τα πάνω σε δύναμη του 2 και ξεκινάμε από το μεγαλύτερο υποδίκτυο.');
+  input=read();
+  const v6=input.cidr.includes(':');
+  $('v4').classList.toggle('active',!v6);
+  $('v6').classList.toggle('active',v6);
+  $('hint').textContent=(v6?'Ένα /64 ανά VLAN. ':'Δίκτυο, πύλη και broadcast δεσμεύουν 3 IP. ')+
+    (input.strategy==='best'?'Επιλογή μικρότερου διαθέσιμου τμήματος που χωρά την ομάδα.':'Επιλογή πρώτου τμήματος με αρκετό χώρο.');
+  $('add').disabled=input.requests.length>=64;
+  $('comparison').replaceChildren();
+  $('notice').textContent='';
+  try{result=plan(input)}catch(e){result=null;$('error').textContent=e.message}
+  $('valid').hidden=!result;
+  $('error').hidden=!!result;
+  for(const id of ['csv','json','pdf','save','compare']) $(id).disabled=!result;
+  if(!result)return;
+  if(!result.subnets.some(s=>s.vlan===chosen))chosen=result.subnets[0].vlan;
+  draw();
 }
-function reset(){
- el('#rows').replaceChildren();el('#cidr').value='192.168.10.0/24';
- [['Εργαστήριο',90],['Γραφεία',40],['Επισκέπτες',18],['Εκτυπωτές',8]].forEach(x=>addRow(...x));update()
+const sum=(r,key)=>r.subnets.reduce((n,s)=>n+s[key],0);
+const availableLANs=r=>r.free.reduce((total,x)=>total+parseCIDR(x).size/(1n<<64n),0n);
+const freeLabel=r=>r.version===6?String(availableLANs(r))+' × /64':String(r.remaining);
+const largest=r=>r.free.find(c=>parseCIDR(c).size===BigInt(r.largest))||'—';
+function draw(){
+  const r=result, v6=r.version===6, ss=r.subnets;
+  $('family').textContent='IPv'+r.version+'   /   '+(v6?'LAN · /64':'VLSM')+'   ·   '+ss.length+' VLAN';
+  $('network').textContent=r.cidr;
+  const pct=(Number(r.used)+Number(r.blocked))*100/Number(r.size);
+  $('ratio').textContent=(pct<0.1?'<0,1':pct>99.9&&BigInt(r.remaining)>0n?'>99,9':+pct.toFixed(1))+'%';
+  $('ratio').title='Κατανομή μαζί με τις δεσμεύσεις';
+  $('bar').replaceChildren();$('legend').replaceChildren();
+  function segment(name,length,shade,vlan){
+    if(!BigInt(length))return;
+    const desc=name+' · '+(v6 && vlan?'/64':v6 && !vlan?Number(length).toExponential(2)+' IP':length);
+    for(const id of ['bar','legend']){
+      const b=document.createElement('button');
+      b.title=desc;b.setAttribute('aria-label',desc);
+      if(id==='bar'){b.style.flex=Number(length)/Number(r.size)*100000+' 1 0%';b.style.background=shade}
+      else {b.innerHTML='<i style="background:'+shade+'"></i>';b.append(desc)}
+      b.onclick=()=>{if(vlan){chosen=vlan;tab='list'}else tab='spaceTab';draw()};
+      $(id).append(b);
+    }
+  }
+  ss.forEach((s,i)=>segment(s.name,s.length,color(i),s.vlan));
+  segment('Δέσμευση',r.blocked,'#fb8585');segment('Ελεύθερα',r.remaining,'#7494ab');
+  $('stats').innerHTML=[['Συσκευές',sum(r,'count')],['Με αύξηση',sum(r,'target')],
+    [v6?'LAN /64':'IP ομάδων',v6?ss.length:r.used],[v6?'Ελεύθερα /64':'Ελεύθερες IP',v6?String(availableLANs(r)):r.remaining]]
+    .map(([k,v])=>'<div><small>'+k+'</small><b title="'+v+'">'+(String(v).length>10?Number(v).toExponential(2):v)+'</b></div>').join('');
+  for(const id of ['list','graph','spaceTab'])$(id).classList.toggle('active',tab===id);
+  // Only planner-validated labels, numbers and canonical CIDRs enter these templates.
+  const dot=i=>'<i style="background:'+color(i)+'"></i>';
+  const selected=s=>s.vlan===chosen?'selected':'';
+  const panel=$('panel');
+  if(tab==='list'){
+    panel.innerHTML='<table><thead><tr><th>Ομάδα</th><th>VLAN</th><th>Δίκτυο</th><th>Τώρα → Στόχος</th><th>Εφεδρεία</th></tr></thead><tbody>'+
+      ss.map((s,i)=>'<tr class="'+selected(s)+'"><td><button data-id="'+s.vlan+'">'+dot(i)+s.name+'</button></td><td>'+s.vlan+'</td><td>'+s.cidr+'</td><td>'+s.count+' → '+s.target+'</td><td>'+s.spare+'</td></tr>').join('')+'</tbody></table>';
+  }else if(tab==='graph'){
+    panel.innerHTML='<div class="tree"><div class="root">'+r.cidr+'</div><div class="branches">'+
+      ss.map((s,i)=>'<button data-id="'+s.vlan+'" class="node '+selected(s)+'">'+dot(i)+s.name+'<small>VLAN '+s.vlan+' · '+s.target+' συσκ.</small><small>'+s.cidr+'</small></button>').join('')+'</div></div><small>Λογική τοπολογία αστέρα. Επίλεξε ομάδα για στοιχεία διευθυνσιοδότησης.</small>';
+  }else{
+    panel.innerHTML='<p>Μεγαλύτερο ελεύθερο δίκτυο · '+largest(r)+'</p><p>Δεσμευμένα · '+(r.reserved.join(', ')||'—')+'</p><p>Ελεύθερα · '+(r.free.join(', ')||'—')+'</p>';
+  }
+  panel.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{chosen=+b.dataset.id;draw()});
+  const s=ss.find(x=>x.vlan===chosen);
+  $('detail').innerHTML='<b>'+s.name+' · VLAN '+s.vlan+'</b>'+
+    [['Πύλη',s.gateway],[v6?'Πρόθεμα':'Μάσκα',s.mask],['Πρώτη συσκευή',s.first],['Τελευταία διαθέσιμη',s.last],
+     ['Broadcast',s.broadcast||'Δεν υπάρχει στο IPv6'],['Στόχος',s.target+' συσκευές (+'+r.growth+'%)']]
+    .map(([k,v])=>'<div><small>'+k+'</small><code>'+v+'</code></div>').join('');
 }
-function save(ext,content){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'application/octet-stream'}));a.download='subnet-plan.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+function download(ext,body){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([body],{type:ext==='json'?'application/json':'text/csv;charset=utf-8'}));
+  a.download='subnetlab.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
-el('#json').onclick=()=>save('json',JSON.stringify(result,null,2));
-el('#csv').onclick=()=>save('csv','\uFEFF'+[Object.keys(result.subnets[0]),...result.subnets.map(Object.values)].map(r=>r.join(',')).join('\r\n'));
-el('#add').onclick=()=>{addRow().firstChild.focus();update()};
-el('#reset').onclick=reset;el('aside').oninput=update;reset();
-</script></html>
+$('csv').onclick=()=>download('csv','\uFEFF'+[Object.keys(result.subnets[0]),...result.subnets.map(Object.values)].map(cols=>cols.join(',')).join('\r\n'));
+$('json').onclick=()=>download('json',JSON.stringify({input,result},null,2));
+$('pdf').onclick=()=>{
+  const r=result;
+  $('report').innerHTML='<h1>SubnetLab 2.0 · IPv'+r.version+'</h1><h2></h2><p>'+new Date().toLocaleString('el-GR')+' · '+r.cidr+' · '+r.strategy+' fit · Αύξηση '+r.growth+'%</p>'+
+    '<p>Συσκευές '+sum(r,'count')+' → '+sum(r,'target')+' · IP ομάδων '+r.used+' · Δεσμευμένες '+r.blocked+' · Ελεύθερες '+r.remaining+'</p>'+
+    '<p>Δεσμεύσεις · '+(r.reserved.join(', ')||'—')+'</p>'+
+    r.subnets.map(s=>'<article><b>'+s.name+' · VLAN '+s.vlan+' · '+s.cidr+'</b><p>Συσκευές '+s.count+' → '+s.target+' · Εφεδρεία '+s.spare+'</p><p>Μάσκα '+s.mask+' · Πύλη '+s.gateway+' · Broadcast '+(s.broadcast||'—')+'</p><p>Εύρος '+s.first+' – '+s.last+'</p></article>').join('')+
+    '<p>Ελεύθερα δίκτυα · '+(r.free.join(', ')||'—')+'</p>';
+  $('report').querySelector('h2').textContent=$('name').value;
+  window.print();
+};
+async function request(path,method='GET',body){
+  const res=await fetch('/api/scenarios'+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!res.ok)throw Error('Σφάλμα αποθήκευσης API · '+res.status);
+  return res.json();
+}
+function options(){
+  $('saved').replaceChildren(new Option('Επιλογή σεναρίου',''));
+  scenarios.forEach(s=>$('saved').add(new Option(s.name+' · '+s.input.cidr,s.id)));
+}
+function selectedScenario(){
+  const s=scenarios.find(x=>String(x.id)===$('saved').value);
+  if(!s)throw Error('Επίλεξε ένα αποθηκευμένο σενάριο.');
+  return s;
+}
+async function action(fn){
+  try{await fn()}catch(e){$('notice').textContent=e.message}
+}
+$('save').onclick=()=>action(async()=>{
+  const name=$('name').value.trim();
+  if(!name)throw Error('Δώσε όνομα για το νέο σενάριο.');
+  const item=api?await request('','POST',{name,input}):{id:crypto.randomUUID(),name,input};
+  const next=[item,...scenarios];
+  if(!api)localStorage.setItem(storeKey,JSON.stringify(next));
+  scenarios=next;options();$('saved').value=item.id;$('notice').textContent='Αποθηκεύτηκε · '+name;
+});
+$('load').onclick=()=>action(()=>{
+  const s=selectedScenario();plan(s.input);apply(s.input);$('name').value=s.name;
+});
+$('remove').onclick=()=>action(async()=>{
+  const s=selectedScenario();
+  if(!confirm('Διαγραφή σεναρίου «'+s.name+'»;'))return;
+  const next=scenarios.filter(x=>x!==s);
+  if(api)await request('/'+s.id,'DELETE');else localStorage.setItem(storeKey,JSON.stringify(next));
+  scenarios=next;options();$('comparison').replaceChildren();$('notice').textContent='Το σενάριο διαγράφηκε.';
+});
+$('saved').onchange=()=>{$('comparison').replaceChildren();$('notice').textContent=''};
+$('compare').onclick=()=>action(()=>{
+  const s=selectedScenario(), a=plan(s.input),b=result;
+  const rows=[['Δίκτυο',a.cidr,b.cidr],['Αύξηση',a.growth+'%',b.growth+'%'],['Στόχος',sum(a,'target'),sum(b,'target')],
+    ['Μέθοδος',a.strategy,b.strategy],['VLAN',a.subnets.length,b.subnets.length],['Ελεύθερα',freeLabel(a),freeLabel(b)],['Μεγαλύτερο τμήμα',largest(a),largest(b)]];
+  const box=$('comparison');box.innerHTML='<b></b><div class="scroll"><table><tr><th>Μέγεθος</th><th>Αποθηκευμένο</th><th>Τρέχον</th></tr>'+
+    rows.map(line=>'<tr>'+line.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>';
+  box.firstChild.textContent=s.name+' → Τρέχον πλάνο';
+});
+for(const id of ['list','graph','spaceTab'])$(id).onclick=()=>{tab=id;draw()};
+for(const id of ['v4','v6'])$(id).onclick=()=>{
+  if($(id).classList.contains('active'))return;
+  if($('reserved').value.trim()&&!confirm('Η αλλαγή έκδοσης θα καθαρίσει τις δεσμεύσεις. Συνέχεια;'))return;
+  $('cidr').value=id==='v4'?example.cidr:'2001:db8:10::/56';$('reserved').value='';update();
+};
+$('add').onclick=()=>{
+  const used=new Set(input.requests.map(s=>s.vlan));
+  let vlan=10;while(used.has(vlan))vlan+=10;
+  row({name:'VLAN '+vlan,vlan}).firstChild.focus();update();
+};
+$('reset').onclick=()=>{tab='list';$('name').value='';apply(example)};
+document.querySelector('aside').oninput=update;
+$('mode').textContent=api?'FastAPI · SQLite':'Τοπική χρήση';
+$('scope').textContent=api?'Στην τοπική βάση SQLite':'Σε αυτόν τον browser';
+apply(example);
+action(async()=>{
+  scenarios=api?await request(''):JSON.parse(localStorage.getItem(storeKey)||'[]');
+  options();
+});
+</script>
+</html>

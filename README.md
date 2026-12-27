@@ -1,51 +1,84 @@
-# SubnetLab
+# SubnetLab 2.0
 
-**[🚀 Launch SubnetLab](https://subnetlab-ipv4.affectionatefable4.chatgpt.site)**
+**[🚀 Launch SubnetLab](https://subnetlab-ipv4.affectionatefable4.chatgpt.site)** · [Ελληνικός οδηγός](docs/guide.md) · [Offline HTML](https://github.com/hrslioris1-creator/Subnetlab/raw/refs/heads/main/SubnetLab.html)
 
-Το SubnetLab v1.0 ανοίγει απευθείας στον browser, χωρίς λογαριασμό ή εγκατάσταση.
+Plan IPv4 and IPv6 LANs, compare growth scenarios and see how existing reservations affect allocation. The Greek dashboard runs in a browser without a login. It uses fictional examples, performs address arithmetic locally and never configures devices.
 
-Offline IPv4 subnet planner with a Greek web interface and a Node.js CLI. A single JavaScript engine powers both interfaces. Python's standard library independently checks the results.
+## Try a capacity decision
 
-**[Offline HTML file](https://github.com/hrslioris1-creator/Subnetlab/raw/refs/heads/main/SubnetLab.html)** · [Οδηγός στα ελληνικά](docs/guide.md) · [Example input](example.json) · [Expected output](expected.json)
+1. Save the default /24 as Baseline. The four VLANs have 156 endpoints, use 240 addresses and leave a /28.
+2. Enter 20% growth and compare with Baseline. The target becomes 188 because each group rounds up separately. All four blocks still fit.
+3. At 40% growth the lab needs 126 endpoints plus three reserved addresses. Its block doubles to a /24, leaving the full plan 112 addresses short. Change the parent to 192.168.10.0/23 and inspect the free blocks.
+4. Switch to IPv6. Select a VLAN in the topology to inspect its gateway and range. Use the print dialog to save the technical report as a PDF.
 
-## Try it
+## Roadmap delivered in 2.0
 
-Select **Launch SubnetLab** above to try the demo without signing in. For offline use, download **SubnetLab.html** and open the saved file in your browser. Alternatively, open **index.html** with **planner.js** in the same folder. No server, dependencies or network access required. Change the visitor count from 18 to 31 to see a shortage of 16 addresses. Export the allocation as CSV or JSON before reloading. The CSV lists assigned LANs. JSON also includes the unused CIDR blocks.
+These are feature milestones included in one upgrade.
 
-For the command line, use Node.js 22+ and Python 3.10+ for verification.
+| Milestone | Implementation |
+|---|---|
+| 1.1 | IPv6 parsing, compressed notation, BigInt arithmetic, one /64 per LAN |
+| 1.2 | Integer growth from 0 to 500% with per-group rounding |
+| 1.3 | Overlap, containment, family and fragmentation checks for reservations |
+| 1.4 | Unique VLAN IDs from 1 to 4094, one group per VLAN |
+| 1.5 | Interactive logical star with selectable VLAN nodes |
+| 1.6 | Descending allocation with best-fit or first-fit placement |
+| 1.7 | Named snapshots, side-by-side comparison, reload and deletion |
+| 1.8 | Optional local FastAPI service with SQLite persistence |
+| 1.9 | Print-ready A4 technical report, CSV and JSON exports |
+| 2.0 | Responsive dashboard, standalone build, Dockerfile and automated checks |
+
+## How allocation works
+
+The same planner.js serves the browser and Node CLI. The Python API runs the CLI with JSON via stdin. Each IPv4 group needs the next power of two covering the projected endpoint count plus network, gateway and broadcast. IPv6 uses /64 blocks and sets aside the first two addresses. IPv6 has no broadcast. Large IPv6 quantities are decimal strings in JSON.
+
+The planner recursively splits aligned CIDRs around reserved ranges. It assigns larger requests first. First fit picks the lowest suitable address. Best fit picks the smallest compatible block, breaking ties by address. It splits the chosen block until it reaches the required size. This is a placement heuristic. It preserves alignment and avoids enumerating individual hosts.
+
+For example, reserve 10.0.0.128/26 in 10.0.0.0/24 and request ten endpoints. Best fit places the /28 in the upper /26 and keeps a whole /25 free. First fit starts at 10.0.0.0 and leaves a largest free block of /26. Both plans use the same number of addresses.
+
+Limits include 64 groups, 32 reservations and one address family per plan. IPv6 input uses hexadecimal groups. Mixed dotted notation, routing policy checks, physical links and live discovery are outside scope. The chart shows proportions, not physical address ordering. The table and exports contain exact values.
+
+## Local development
+
+Open SubnetLab.html directly, or keep index.html beside app.js, planner.js and style.css. The static app stores saved plans in browser storage, which may be restricted for local files. Export before clearing browser data. Exported JSON contains input and result. Pass the input object to the CLI or API.
+
+Use Node.js 22+ and Python 3.12. Run from the repository root.
 
 ```sh
 node cli.js example.json
-node cli.js < example.json > plan.json
-python3 verify.py -v
-python3 build.py
+python build.py
+python -m pip install -r requirements.txt
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
-The last command packages the interface and engine as a single offline file, SubnetLab.html. The CLI accepts UTF-8 JSON with a canonical IPv4 CIDR and 1–64 named requests. Counts exclude the gateway. Invalid plans exit with code 1 and a diagnostic on stderr. Exported plans use a different schema from input requests.
+Open [local dashboard](http://127.0.0.1:8000) or [interactive API docs](http://127.0.0.1:8000/docs). The local dashboard saves snapshots in SQLite. This single-user service has no login or tenant isolation. Keep it on loopback. Browser snapshots and SQLite are independent.
 
-## Worked example
+| Endpoint | Contract |
+|---|---|
+| POST /api/plan | Send [example.json](example.json) and compare [expected.json](expected.json) |
+| POST /api/scenarios | Send an object with name and input fields |
+| GET /api/scenarios | Read saved snapshots, newest first |
+| DELETE /api/scenarios/{id} | Remove one snapshot by numeric ID |
 
-A fictional office has one 192.168.10.0/24 block.
+### Docker
 
-| Group | Endpoints | Assigned network | Spare endpoints |
-|---|---:|---|---:|
-| Lab | 90 | 192.168.10.0/25 | 35 |
-| Offices | 40 | 192.168.10.128/26 | 21 |
-| Guests | 18 | 192.168.10.192/27 | 11 |
-| Printers | 8 | 192.168.10.224/28 | 5 |
+```sh
+docker build -t subnetlab .
+docker run --rm -p 127.0.0.1:8000:8000 -v subnetlab-data:/data subnetlab
+```
 
-The remaining 192.168.10.240/28 is unassigned. Spare endpoints inside an assigned block cannot be reused by a different group without changing the plan.
+### Verification
 
-## Correctness and scope
+```sh
+python -m unittest verify test_api -v
+node --test test_v2.js
+python -m pip install playwright
+python -m playwright install chromium
+python browser_check.py
+```
 
-For n endpoints we reserve the network address, first usable address as gateway, and broadcast. The smallest valid block has size $2^{\lceil\log_2(n+3)\rceil}$. Sorting by decreasing size preserves alignment because each earlier block is an integer multiple of every later block. A single cursor then produces disjoint intervals. For one aligned parent without reservations, the sum of these minimum sizes determines feasibility. The remaining suffix is decomposed into aligned CIDRs. Sorting costs O(k log k) for k groups. No host enumeration is needed.
-
-The planner models address arithmetic only. It accepts /0 through /30 and does not check special-use ranges, existing allocations or routing policies. It never contacts devices. The chart is illustrative. Use the table for exact values.
-
-## Verification
-
-GitHub Actions runs verify.py on pushes and pull requests. The suite checks 100 seeded random cases, 8 explicit plans and 9 invalid inputs. It compares block boundaries, masks, coverage, capacity, alignment and the free suffix with Python ipaddress and integer arithmetic. These tests cover the CLI and planner. Browser layout requires separate checks.
+The Python suite uses ipaddress for 117 baseline cases and temporary databases for API tests. Node tests cover IPv6, malformed data, growth, fragmentation and strategy differences. The [workflow](.github/workflows/check.yml) also checks the generated offline file, browser layouts, PDF generation and container response. Rebuild SubnetLab.html after editing the UI or planner. The hosted demo is deployed separately.
 
 ## Development
 
-The initial implementation, tests and documentation were generated with ChatGPT for this portfolio project.
+The implementation, documentation and tests were generated with ChatGPT for this portfolio project.

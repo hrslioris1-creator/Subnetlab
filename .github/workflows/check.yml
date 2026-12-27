@@ -1,4 +1,4 @@
-name: IPv4 verification
+name: SubnetLab verification
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -10,15 +10,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python3 verify.py -v
-      - name: Check example and standalone build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest verify test_api -v
+      - run: node --test test_v2.js
+      - name: Check CLI output and standalone build
         run: |
           node cli.js example.json | diff -u expected.json -
-          python3 build.py
+          python build.py
           git diff --exit-code -- SubnetLab.html
-      - name: Check initial render in headless Chrome
+      - name: Check desktop and mobile layouts, storage and PDF
         run: |
-          for page in index.html SubnetLab.html; do
-            google-chrome --headless --disable-gpu --dump-dom "file://$PWD/$page" > "$RUNNER_TEMP/render.html"
-            grep -Fq 'id="ratio">240 / 256<' "$RUNNER_TEMP/render.html"
-          done
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python browser_check.py
+      - name: Test container
+        run: |
+          docker build -t subnetlab .
+          docker run -d --name lab -p 127.0.0.1:8000:8000 subnetlab
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS -H 'Content-Type: application/json' --data @example.json http://127.0.0.1:8000/api/plan > /tmp/actual.json
+          python -c "import json; assert json.load(open('/tmp/actual.json')) == json.load(open('expected.json'))"
